@@ -8,7 +8,7 @@
   const CASE_ID = 'R-2026-118842';
   const CARD = '****4417';
   const PSP_REF = '7F3A-91C2';
-  const POLICY = 'ES v2026-04';
+  const POLICY = 'Spain returns policy, April 2026';
 
   const STORES = {
     A: {
@@ -22,9 +22,9 @@
   };
 
   const ITEMS = {
-    poang: { id: 'poang', name: 'POÄNG armchair', art: 'chair', price: 99, checklist: 'Seating v1', parts: 'All parts and cushion present?', repair: 12 },
+    poang: { id: 'poang', name: 'POÄNG armchair', art: 'chair', price: 99, checklist: 'Seating checklist, version 1', parts: 'All parts and cushion present?', repair: 12 },
     // C-03: a cheap item where the best circular route makes a small loss
-    knagglig: { id: 'knagglig', name: 'KNAGGLIG box', art: 'box', price: 7.99, checklist: 'Storage v1', parts: 'All parts present?', repair: 6 }
+    knagglig: { id: 'knagglig', name: 'KNAGGLIG box', art: 'box', price: 7.99, checklist: 'Storage checklist, version 1', parts: 'All parts present?', repair: 6 }
   };
 
   const ORDER = {
@@ -167,18 +167,18 @@
   const sim = {
     async checkEligibility(item) {
       await wait(500);
-      log.add('OMS', `order ${ORDER.id} found, 3 lines`);
-      log.add('RCIP', `eligibility ${item.name}: eligible, policy ${POLICY}`);
+      log.add('Orders', `order ${ORDER.id} found, 3 lines`);
+      log.add('RCIP', `eligibility ${item.name}: eligible, ${POLICY}`);
     },
     async scanReturn(store) {
       await wait(800);
-      log.add('OMS', `lookup return=${CASE_ID} order=${ORDER.id} → 200 OK`);
-      log.add('RCIP', `eligibility re-checked, policy ${POLICY} → eligible`);
-      log.add('RCIP', `SLID ${store.slid} assigned`);
+      log.add('Orders', `lookup return=${CASE_ID} order=${ORDER.id} → 200 OK`);
+      log.add('RCIP', `eligibility re-checked, ${POLICY} → eligible`);
+      log.add('RCIP', `item ID ${store.slid} assigned`);
     },
     async takePhoto(n) {
       await wait(350);
-      log.add('PHOTO', `photo ${n} stored, faces blurred, delete after 90 days`);
+      log.add('Camera', `photo ${n} stored, faces blurred, delete after 90 days`);
     },
     /* The provider keeps one refund per idempotency key. When `lostReply` is set, the first call
        reaches the provider but the answer never comes back. The retry then finds the same refund. */
@@ -188,21 +188,21 @@
       const existing = ledger.get(req.key);
       if (!existing) ledger.set(req.key, { ref: PSP_REF, amount: req.amount });
       if (lostReply) {
-        log.add('PSP', `${call} → timeout, no answer`, 'wait');
+        log.add('Payments', `${call} → timeout, no answer`, 'wait');
         throw new Error('timeout');
       }
       const r = ledger.get(req.key);
-      log.add('PSP', `${call} → 200 OK (${existing ? 'existing' : 'new'} refund ${r.ref})`, 'ok');
+      log.add('Payments', `${call} → 200 OK (${existing ? 'existing' : 'new'} refund ${r.ref})`, 'ok');
       return { ref: r.ref, existing: !!existing };
     },
     async printLabel(store, route, priceTag) {
       await wait(600);
-      log.add('PRINTER', `label ${store.slid} printed${priceTag ? ' with price tag EUR ' + priceTag : ''}`);
+      log.add('Printer', `label ${store.slid} printed${priceTag ? ' with price tag EUR ' + priceTag : ''}`);
     },
     async createTask(store, route) {
       await wait(250);
-      if (store.wms) log.add('WMS', `task created for ${store.slid}: ${route.task}`);
-      else log.add('RCIP', `WMS not live in store B, task added to hub task list: ${route.task}`);
+      if (store.wms) log.add('Warehouse', `task created for ${store.slid}: ${route.task}`);
+      else log.add('RCIP', `no warehouse system in store B yet, task added to the hub task list: ${route.task}`);
     }
   };
 

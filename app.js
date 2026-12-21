@@ -6,6 +6,7 @@
   const $ = sel => document.querySelector(sel);
 
   const SCREENS = ['C1', 'C2', 'C3', 'T', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7'];
+  const NAMES = { C1: 'Return', C2: 'Preview', C3: 'Drop-off', T: 'Store', W1: 'Desk', W2: 'Case', W3: 'Grade', W4: 'Photos', W5: 'Refund', W6: 'Route', W7: 'Done' };
   const STEPS = [['W2', 'Case'], ['W3', 'Grade'], ['W4', 'Photos'], ['W5', 'Refund'], ['W6', 'Route'], ['W7', 'Done']];
   const AUTO_RETRY_MS = 10000;
 
@@ -44,7 +45,6 @@
   const icon = n => `<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const art = n => `<svg class="art" aria-hidden="true"><use href="#art-${n}"/></svg>`;
   const status = (tone, text) => `<span class="status ${tone}">${icon({ ok: 'check', wait: 'clock', bad: 'alert', off: 'minus' }[tone])}${text}</span>`;
-  const rule = id => `<span class="nowrap rule">Rule ${id}</span>`;
   const shortSlid = () => '…' + store().slid.slice(-5);
 
   /* ---------- Desk-time clock (K1, simulated) ---------- */
@@ -96,7 +96,7 @@
     if (at('W7')) c.route = { id: recommendation().id, overridden: false, reason: null };
     if (at('W2')) STEPS.slice(0, STEPS.findIndex(s => s[0] === screen) + 1).forEach(s => clockEnter(s[0]));
     c.screen = screen;
-    log.add('DEMO', `opened ${screen === 'T' ? 'at the store' : screen}, earlier steps filled with sample answers`);
+    log.add('Demo', `jumped to ${screen === 'T' ? 'the store' : NAMES[screen]}, earlier steps filled with sample answers`);
     render(true);
   }
 
@@ -288,7 +288,7 @@
         <section class="block">
           <h2>Why</h2>
           <p>Opened items are accepted with the original packaging and tags, within 365 days of delivery. Today is day 98.</p>
-          <p class="fine">Policy ${R.POLICY}</p>
+          <p class="fine">${R.POLICY}</p>
         </section>
         <section class="block">
           <h2>Your refund</h2>
@@ -381,7 +381,7 @@
     ];
     const html = `<aside class="rail" aria-label="Item tag"><div class="tag">
         <span class="hole"></span>
-        <p class="tag-id"><span>SLID</span>${store().slid.replace(/-(\d+)$/, '-<b>$1</b>')}</p>
+        <p class="tag-id"><span>Item ID</span>${store().slid.replace(/-(\d+)$/, '-<b>$1</b>')}</p>
         <dl>${rows.map(([k, v]) => {
           const fresh = v && stamped[k] !== v;
           stamped[k] = v;
@@ -440,7 +440,7 @@
         <div><b>${item().name}</b><p>${eur(item().price)}, bought ${R.ORDER.bought}, delivered ${R.ORDER.delivered}</p><p>Reason: ${esc(c.reason || R.REASONS[0])}</p></div>
         ${status('ok', 'Eligible')}
       </div>
-      <p class="why">Checked again today with policy ${R.POLICY}. Day 99 of 365, proof of purchase found, packaging and tags brought back.</p>
+      <p class="why">Checked again today with the ${R.POLICY}. Day 99 of 365, proof of purchase found, packaging and tags brought back.</p>
       <h2 class="ask">Is the packaging sealed?</h2>
       <div class="choices">
         <button type="button" class="choice" data-act="sealed" data-v="yes"><b>Yes, sealed</b><span>Grade A. Skips checklist and photos</span></button>
@@ -455,14 +455,14 @@
     const need = g && R.photosRequired(g.grade);
     return desk(`
       <h1 tabindex="-1">Grade the ${item().name}</h1>
-      <p class="sub">Checklist ${item().checklist}</p>
+      <p class="sub">${item().checklist}</p>
       <div class="checks">
         ${qs.map(q => `<div class="check" role="radiogroup" aria-labelledby="t-${q.id}"><p id="t-${q.id}">${q.text || item().parts}${q.hint ? `<span>${q.hint}</span>` : ''}</p>
           <div class="seg">${['yes', 'no'].map(v => `<label><input type="radio" class="sr" name="${q.id}" id="q-${q.id}-${v}" value="${v}" data-change="answer" ${c.answers[q.id] === v ? 'checked' : ''}><span>${v === 'yes' ? 'Yes' : 'No'}</span></label>`).join('')}</div></div>`).join('')}
       </div>
       <div class="grade ${g ? 'is-set' : ''}">
         <span class="letter">${g ? g.grade : '?'}</span>
-        ${g ? `<div><b>${R.GRADES[g.grade]}</b><p>Because: ${g.because}. ${rule('BR-08')}</p></div>` : `<div><b>No grade yet</b><p>${answered} of ${qs.length} questions answered</p></div>`}
+        ${g ? `<div><b>${R.GRADES[g.grade]}</b><p>Because: ${g.because}.</p></div>` : `<div><b>No grade yet</b><p>${answered} of ${qs.length} questions answered</p></div>`}
       </div>`,
       `<button type="button" class="primary" data-act="gradeNext" ${g ? '' : 'disabled'}>${need || !g ? 'Add photos (2 required)' : 'Continue to refund'}</button>`);
   }
@@ -482,7 +482,7 @@
       <p class="sub">Required for grade ${g}. ${left ? `${left} left` : 'Both saved, tap a photo to retake it'}</p>
       <div class="shots">${slot(0, 'Overall', 'Whole item in the frame')}${slot(1, 'Detail', 'Close-up of the damage')}</div>
       <p class="why">No people in photos. Faces are blurred automatically. Photos are deleted after 90 days.</p>
-      <p class="later">AI grade hint: Release 2, runs in shadow mode only. Not shown to co-workers in the pilot.</p>`,
+      <p class="later">AI grade hint comes in a later release. In the pilot it runs in the background only, and co-workers don’t see it.</p>`,
       `<button type="button" class="primary" data-act="toRefund" ${left ? 'disabled' : ''}>Continue to refund</button>`);
   }
 
@@ -509,12 +509,12 @@
           <dl class="facts">
             <div><dt>Amount</dt><dd>${price}</dd></div>
             <div><dt>Card</dt><dd>${R.CARD}</dd></div>
-            <div><dt>Idempotency key</dt><dd class="mono">${f.key}</dd></div>
+            <div><dt>Refund key</dt><dd class="mono">${f.key}</dd></div>
             <div><dt>Attempts</dt><dd>${f.attempts.length}</dd></div>
           </dl>
           ${attemptsList(f)}
         </div>
-        ${done ? '' : `<p class="why">Don’t refund at the till now. If the refund is not sent in 10 min, alert AL-2 goes to on-call support and Finance, and a supervisor makes a manual POS refund (runbook RB-02).</p>`}
+        ${done ? '' : `<p class="why">Don’t refund at the till now. If the refund is not sent in 10 min, on-call support and Finance get an alert, and a supervisor refunds by hand at the till, following the written steps.</p>`}
         <p><button type="button" class="text-btn" data-act="openLog">Show integration log</button></p>`,
         `<button type="button" class="primary" data-act="toRoute">Continue to route</button>
          ${done ? '' : `<button type="button" class="secondary" data-act="retry" ${f.status === 'queued' ? '' : 'disabled'}>${f.status === 'retrying' ? 'Retrying' : 'Retry now'}</button>`}`);
@@ -525,12 +525,12 @@
       <p class="lead">Refund via payment provider to the original card ${R.CARD}</p>
       <dl class="sum">
         <div><dt>Price paid</dt><dd>${price}</dd></div>
-        <div><dt>Reduction for lost resale value<span>Not applied in ES</span></dt><dd>EUR 0.00</dd></div>
+        <div><dt>Reduction for lost resale value<span>Not applied in Spain</span></dt><dd>EUR 0.00</dd></div>
       </dl>
       <ul class="reasons-list">
-        <li>${icon('check')}<span><b>No supervisor approval needed.</b> EUR 500 or less, no reduction, proof of purchase found ${rule('BR-13')}</span></li>
-        <li>${icon('check')}<span><b>No active recall</b> for this item ${rule('BR-09')}</span></li>
-        <li>${icon('clock')}<span><b>Refund issued within 14 business days.</b> Printed on the receipt ${rule('BR-07')}</span></li>
+        <li>${icon('check')}<span><b>No supervisor approval needed.</b> EUR 500 or less, no reduction, proof of purchase found</span></li>
+        <li>${icon('check')}<span><b>No active recall</b> for this item</span></li>
+        <li>${icon('clock')}<span><b>Refund issued within 14 business days.</b> Printed on the receipt</span></li>
       </ul>
       ${c.disputed ? `<p class="hold" role="status">${icon('alert')}<span><b>If the customer disputes the amount:</b> the item goes on hold and a supervisor decides within 2 business days. This branch is not built in the prototype.</span></p>` : ''}`,
       done ? `<p class="result">${icon('check')}<span><b>Refund initiated</b>, ref ${f.ref}. Opening the route</span></p>`
@@ -554,8 +554,8 @@
     parts.push(`<div class="net"><b>${eur(rec.net)}</b><span>expected net value</span></div>`);
     const lv = rec.lowValue;
     const d11 = !lv ? '' : lv.fired
-      ? `<li class="fired">${icon('alert')}<span><b>Low-value rule applied (D-11).</b> The expected loss is ${eur(lv.loss)}. Up to EUR 5 per unit, the item keeps its circular route instead of recycling.</span></li>`
-      : `<li>${icon('check')}<span><b>Low-value rule (D-11) not needed.</b> The value is positive. A loss of up to EUR 5 would also keep this route.</span></li>`;
+      ? `<li class="fired">${icon('alert')}<span><b>Low-value rule applied.</b> The expected loss is ${eur(lv.loss)}. Up to EUR 5 per unit, the item keeps its circular route instead of recycling.</span></li>`
+      : `<li>${icon('check')}<span><b>Low-value rule not needed.</b> The value is positive. A loss of up to EUR 5 would also keep this route.</span></li>`;
     const canOverride = rec.alternatives.filter(a => a.possible);
     return desk(`
       ${refundStrip()}
@@ -610,8 +610,8 @@
       </figure>
       <ul class="outcomes">
         <li class="${queued ? 'wait' : 'ok'}">${icon(queued ? 'clock' : 'check')}<div><b>${queued ? 'Refund queued' : 'Refund initiated' + (f.attempts.length > 1 ? ' after 1 retry' : '')}, ${eur(item().price)}</b><p>${queued ? 'RCIP retries with the same key. The customer gets an e-mail when it is sent' : `Provider ref ${f.ref}. E-mail sent to customer`}</p></div></li>
-        <li class="ok">${icon('check')}<div><b>Label printed, SLID ${shortSlid()}</b><p>${to.place}${c.route.overridden ? `. Override, reason: ${c.route.reason}` : ''}</p></div></li>
-        <li class="ok">${icon('check')}<div><b>${store().wms ? 'Task created in WMS' : 'Added to RCIP hub task list'}</b><p>${store().wms ? `${to.task}, due today` : 'WMS not yet live in store B'}</p></div></li>
+        <li class="ok">${icon('check')}<div><b>Label printed, item ${shortSlid()}</b><p>${to.place}${c.route.overridden ? `. Override, reason: ${c.route.reason}` : ''}</p></div></li>
+        <li class="ok">${icon('check')}<div><b>${store().wms ? 'Task created in the warehouse system' : 'Added to the hub task list'}</b><p>${store().wms ? `${to.task}, due today` : 'Store B has no warehouse system yet'}</p></div></li>
       </ul>
       ${store().wms ? '' : `<table class="hub"><caption>Hub task list, store B</caption><tbody>
         <tr class="is-new"><td class="mono">${shortSlid()}</td><td>${item().name}</td><td>${to.task}</td><td>Due today</td></tr>
@@ -694,10 +694,10 @@
       $('#demo-panel').innerHTML = `
         <div class="panel-head"><h2>Demo controls</h2><button type="button" class="icon-btn" data-demo="close" data-v="demo" aria-label="Close demo controls">${icon('close')}</button></div>
         <button type="button" class="wide-btn" data-demo="reset">Reset demo</button>
-        <button type="button" class="wide-btn switch" role="switch" data-demo="fail" aria-checked="${settings.failNext}"><span>PSP failure on next refund</span><i></i></button>
-        <h3>Store</h3><div class="seg wide small">${opt('store', 'A', 'A, WMS live', settings.store === 'A')}${opt('store', 'B', 'B, task list', settings.store === 'B')}</div>
+        <button type="button" class="wide-btn switch" role="switch" data-demo="fail" aria-checked="${settings.failNext}"><span>Payment fails on next refund</span><i></i></button>
+        <h3>Store</h3><div class="seg wide small">${opt('store', 'A', 'A, warehouse', settings.store === 'A')}${opt('store', 'B', 'B, task list', settings.store === 'B')}</div>
         <h3>Item</h3><div class="seg wide small">${opt('item', 'poang', 'Armchair', settings.item === 'poang')}${opt('item', 'knagglig', 'Low value', settings.item === 'knagglig')}</div>
-        <h3>Jump to</h3><div class="jumps">${SCREENS.map(s => opt('jump', s, s === 'T' ? 'Store' : s, c.screen === s)).join('')}</div>
+        <h3>Jump to</h3><div class="jumps">${SCREENS.map(s => opt('jump', s, NAMES[s], c.screen === s)).join('')}</div>
         <p class="fine">D opens this panel, L opens the log.</p>`;
       if (keep) { const [d, v] = keep.split('|'); const el = [...$('#demo-panel').querySelectorAll('[data-demo]')].find(e => e.dataset.demo === d && (e.dataset.v || '') === v); if (el) el.focus(); }
     }
@@ -720,7 +720,7 @@
     store(v) {
       if (settings.store === v) return;
       settings.store = v;
-      log.add('DEMO', `switched to ${store().name}, ${store().wms ? 'WMS live' : 'WMS not live'}`);
+      log.add('Demo', `switched to ${store().name}, ${store().wms ? 'warehouse system live' : 'no warehouse system yet'}`);
       if (c.screen === 'W7') sim.createTask(store(), R.ROUTES[c.route.id]);
       render();
     },
