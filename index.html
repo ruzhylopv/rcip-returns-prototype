@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RCIP returns prototype</title>
+  <meta name="description" content="Course project prototype: an in-store return, its refund and its second-life route. Not an official IKEA product.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%230b3640' d='M10 2h12l6 8v20H4V10z'/%3E%3Ccircle cx='16' cy='10' r='3' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.5 6.500l11 11M17.5 6.500l-11 11"/></symbol>
+
+    <symbol id="art-chair" viewBox="0 0 200 200">
+      <path d="M150 178H62q-22 0-19-21l7-46q2-14 16-14h84" fill="none" stroke="#9c6f3f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M164 40l-32 88q-5 13-18 11l-62-12" fill="none" stroke="#9c6f3f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M158 34l-30 80q-5 12-18 10l-58-11" fill="none" stroke="#61756f" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M160 30l-9 25" fill="none" stroke="#4e615c" stroke-width="27" stroke-linecap="round"/>
+      <path d="M150 74l-13-5M141 98l-13-5M106 113l-3 13M82 109l-3 13" stroke="#4e615c" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M150 178H62q-22 0-19-21l7-46q2-14 16-14h84" fill="none" stroke="#c4935a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(-6 6)"/>
+    </symbol>
+    <symbol id="art-shelf" viewBox="0 0 200 200"><path d="M35 30h130v140H35z" fill="#eef0ee" stroke="#7e8b88" stroke-width="7"/><path d="M100 30v140M35 100h130" stroke="#7e8b88" stroke-width="7"/><path d="M50 62h8v31h-8zM61 57h9v36h-9zM73 65h7v28h-7z" fill="#7e8b88"/></symbol>
+    <symbol id="art-mattress" viewBox="0 0 200 200"><path d="M22 92l52-32h106l-46 32z" fill="#f5f6f5" stroke="#7e8b88" stroke-width="6" stroke-linejoin="round"/><path d="M22 92h112v42H22zM134 92l46-32v42l-46 32z" fill="#dfe5e3" stroke="#7e8b88" stroke-width="6" stroke-linejoin="round"/></symbol>
+    <symbol id="art-box" viewBox="0 0 200 200"><path d="M30 60h140v90H30z" fill="#d6b182" stroke="#8f6539" stroke-width="6" stroke-linejoin="round"/><path d="M30 90h140M30 120h140" stroke="#8f6539" stroke-width="5"/><path d="M84 71h32v9H84z" fill="#8f6539"/></symbol>
+  </svg>
+
+  <div class="app">
+    <header class="strip">
+      <p class="scene"><strong>RCIP</strong> <span id="scene"></span></p>
+      <p class="note">Course project prototype, not an official IKEA product. Sample data, simulated integrations.</p>
+      <div class="strip-buttons">
+        <button type="button" class="tiny" id="toggle-log" aria-expanded="false" aria-controls="log-panel" aria-keyshortcuts="L">Log</button>
+        <button type="button" class="tiny" id="toggle-demo" aria-expanded="false" aria-controls="demo-panel" aria-keyshortcuts="D">Demo</button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="story" id="story"></div>
+      <div class="fit" id="fit"><div class="device" id="device"><div class="screen" id="screen"></div></div></div>
+    </main>
+
+    <aside class="dock" id="dock" hidden>
+      <section class="panel" id="demo-panel" aria-label="Demo controls" hidden></section>
+      <section class="panel log" id="log-panel" aria-label="Integration log" hidden></section>
+    </aside>
+  </div>
+  <p class="sr" id="live" role="status" aria-live="polite"></p>
+  <noscript>This prototype needs JavaScript.</noscript>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
